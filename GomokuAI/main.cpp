@@ -1,6 +1,7 @@
 #include <iostream>
 #include "GomokuBot.h"
 
+int const DEPTH = 3;
 
 int main(int argc, char* argv[]) {
     setlocale(LC_ALL, "ru");
@@ -16,20 +17,20 @@ int main(int argc, char* argv[]) {
     }
 
     GomokuBoard board;
-    char myColor = (color == 0) ? 'X' : 'O';
-    char opponentColor = (color == 0) ? 'O' : 'X';
     bool gameEnded = false;
+    MY_SYMBOL = (color == 0) ? 'X' : 'O';
+    OPPONENT_SYMBOL = (color == 0) ? 'O' : 'X';
 
-    std::cout << "Initial board:" << std::endl;
+    std::cout << "Start:" << std::endl;
     board.printBoard(std::cout);
 
     // первый ход - наш
-    if (myColor == 'X') {
-        GomokuBot bot(board, myColor, opponentColor, 3);
+    if (MY_SYMBOL == 'X') {
+        GomokuBot bot(board, DEPTH);
         std::pair<int, int> best_move = bot.findBestMove();
 
         if (best_move.first != -1 && best_move.second != -1) {
-            board.makeMove(best_move.first, best_move.second, myColor);
+            board.makeMove(best_move.first, best_move.second, MY_SYMBOL);
             std::string moveStr = formatMove(best_move.first, best_move.second);
 
             std::cerr << moveStr << std::endl;
@@ -37,7 +38,7 @@ int main(int argc, char* argv[]) {
             std::cout << "Bot moved: " << moveStr << std::endl;
             board.printBoard(std::cout);
 
-            if (board.isWin(best_move.first, best_move.second, myColor)) {
+            if (board.isWin(best_move.first, best_move.second, MY_SYMBOL)) {
                 gameEnded = true;
                 std::exit(0); // победа
             }
@@ -49,7 +50,7 @@ int main(int argc, char* argv[]) {
     while (std::getline(std::cin, line) && !gameEnded) {
         if (line.empty()) continue;
 
-        // Обработка отмены хода
+        // отмена хода
         if (line == "u1") {
             if (board.undoMove()) {
                 std::cout << "Undo move" << std::endl;
@@ -60,11 +61,11 @@ int main(int argc, char* argv[]) {
 
         std::pair<int, int> move = parseMove(line);
         if (move.first != -1 && move.second != -1) {
-            if (board.makeMove(move.first, move.second, opponentColor)) {
+            if (board.makeMove(move.first, move.second, OPPONENT_SYMBOL)) {
                 std::cout << "Opponent moved: " << line << std::endl;
                 board.printBoard(std::cout);
 
-                if (board.isWin(move.first, move.second, opponentColor)) {
+                if (board.isWin(move.first, move.second, OPPONENT_SYMBOL)) {
                     std::exit(3); // поражение
                 }
                 if (board.isBoardFull()) {
@@ -72,11 +73,12 @@ int main(int argc, char* argv[]) {
                 }
 
                 // наш ход
-                GomokuBot bot(board, myColor, opponentColor, 3);
+                GomokuBot::clearCache();
+                GomokuBot bot(board, DEPTH);
                 std::pair<int, int> best_move_bot = bot.findBestMove();
 
                 if (best_move_bot.first != -1 && best_move_bot.second != -1) {
-                    board.makeMove(best_move_bot.first, best_move_bot.second, myColor);
+                    board.makeMove(best_move_bot.first, best_move_bot.second, MY_SYMBOL);
                     std::string moveStr = formatMove(best_move_bot.first, best_move_bot.second);
 
                     std::cerr << moveStr << std::endl;
@@ -84,7 +86,7 @@ int main(int argc, char* argv[]) {
                     std::cout << "Bot moved: " << moveStr << std::endl;
                     board.printBoard(std::cout);
 
-                    if (board.isWin(best_move_bot.first, best_move_bot.second, myColor)) {
+                    if (board.isWin(best_move_bot.first, best_move_bot.second, MY_SYMBOL)) {
                         std::exit(0); // победа
                     }
                     if (board.isBoardFull()) {
