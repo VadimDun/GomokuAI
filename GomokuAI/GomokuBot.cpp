@@ -5,11 +5,9 @@
 #include <vector>
 #include <functional>
 
-// Определяем внешние переменные
 char MY_SYMBOL;
 char OPPONENT_SYMBOL;
 
-// Инициализация статического члена
 std::unordered_map<size_t, int> GomokuBot::stateCache;
 
 size_t GomokuBot::getBoardHash() const {
@@ -24,7 +22,6 @@ size_t GomokuBot::getBoardHash() const {
     }
     boardState += MY_SYMBOL;
 
-    // Используем std::hash для создания size_t хэша
     return std::hash<std::string>{}(boardState);
 }
 
@@ -42,7 +39,7 @@ int GomokuBot::analyzeLine(int startRow, int startCol, int dr, int dc, int lengt
     int countMy = 0, countOpponent = 0, countEmpty = 0;
     std::vector<int> emptyPositions;
 
-    // Анализируем линию
+    // анализируем линию
     for (int k = 0; k < length; k++) {
         int r = startRow + k * dr;
         int c = startCol + k * dc;
@@ -64,56 +61,10 @@ int GomokuBot::analyzeLine(int startRow, int startCol, int dr, int dc, int lengt
         }
     }
 
-    // Не анализируем линии, где есть фишки обоих игроков
     if (countMy > 0 && countOpponent > 0) {
         return 0;
     }
 
-    //// ОЦЕНКА НАШИХ УГРОЗ
-    //if (countMy > 0) {
-    //    if (countMy == 5) return 1000000;
-    //    if (countMy == 4) {
-    //        int emptyPos = emptyPositions[0];
-    //        bool openBefore = (emptyPos > 0);
-    //        bool openAfter = (emptyPos < length - 1);
-
-    //        if (openBefore && openAfter) return 50000; // Открытая четверка
-    //        else if (openBefore || openAfter) return 25000; // Полуоткрытая четверка
-    //        else return 10000; // Закрытая четверка
-    //    }
-    //    if (countMy == 3) {
-    //        if (emptyPositions[1] - emptyPositions[0] == 1) {
-    //            return 5000; // Открытая тройка
-    //        }
-    //        return 1000; // Обычная тройка
-    //    }
-    //    if (countMy == 2) return 100;
-    //    if (countMy == 1) return 10;
-    //}
-
-    //// ОЦЕНКА УГРОЗ ПРОТИВНИКА (ВАЖНО!)
-    //if (countOpponent > 0) {
-    //    if (countOpponent == 5) return -1000000;
-    //    if (countOpponent == 4) {
-    //        int emptyPos = emptyPositions[0];
-    //        bool openBefore = (emptyPos > 0);
-    //        bool openAfter = (emptyPos < length - 1);
-
-    //        if (openBefore && openAfter) return -100000; // Открытая четверка противника
-    //        else if (openBefore || openAfter) return -80000; // Полуоткрытая четверка
-    //        else return -50000; // Закрытая четверка
-    //    }
-    //    if (countOpponent == 3) {
-    //        if (emptyPositions.size() == 2 && emptyPositions[1] - emptyPositions[0] == 1) {
-    //            return -20000; // Открытая тройка противника - опасно!
-    //        }
-    //        return -10000; // Обычная тройка противника
-    //    }
-    //    if (countOpponent == 2) return -200;
-    //    if (countOpponent == 1) return -20;
-    //}
-
-       // ОЦЕНКА НАШИХ УГРОЗ
     if (countMy > 0) {
         if (countMy == 5) return 1000000;
         if (countMy == 4) {
@@ -146,7 +97,7 @@ int GomokuBot::analyzeLine(int startRow, int startCol, int dr, int dc, int lengt
                 bool openAfter = (emptyPositions[1] == length - 1) ? true : 
                     (after_r < SIZE && after_c < SIZE && board.getCell(after_r, after_c) == '.');
 
-                if (openBefore && openAfter) return 5000; // Открытая тройка
+                if (openBefore && openAfter) return 15000; // Открытая тройка
                 else if (openBefore || openAfter) return 2000; // Полуоткрытая тройка
             }
             return 1000; // Обычная тройка
@@ -155,7 +106,7 @@ int GomokuBot::analyzeLine(int startRow, int startCol, int dr, int dc, int lengt
         if (countMy == 1) return 10;
     }
 
-    // ОЦЕНКА УГРОЗ ПРОТИВНИКА (ВАЖНО!)
+    // угрозы противника
     if (countOpponent > 0) {
         if (countOpponent == 5) return -1000000;
         if (countOpponent == 4) {
@@ -188,7 +139,7 @@ int GomokuBot::analyzeLine(int startRow, int startCol, int dr, int dc, int lengt
                 bool openAfter = (emptyPositions[1] == length - 1) ? true :
                     (after_r < SIZE && after_c < SIZE && board.getCell(after_r, after_c) == '.');
 
-                if (openBefore && openAfter) return -30000; // Открытая тройка
+                if (openBefore && openAfter) return -50000; // Открытая тройка
                 else if (openBefore || openAfter) return -15000; // Полуоткрытая тройка
             }
             return -10000; // Обычная тройка
@@ -258,14 +209,14 @@ int GomokuBot::minimax(int alpha, int beta, bool maximizingPlayer) {
 
     for (const std::pair<int, int>& move : possibleMoves) {
         GomokuBoard winTest = board;
-        winTest.makeMove(move.first, move.second, MY_SYMBOL);
+        winTest.makeMove(move.first, move.second, MY_SYMBOL, false);
         if (winTest.isWin(move.first, move.second, MY_SYMBOL)) {
             urgentMoves.push_back(move);
             continue;
         }
 
         GomokuBoard blockTest = board;
-        blockTest.makeMove(move.first, move.second, OPPONENT_SYMBOL);
+        blockTest.makeMove(move.first, move.second, OPPONENT_SYMBOL, false);
         if (blockTest.isWin(move.first, move.second, OPPONENT_SYMBOL)) {
             urgentMoves.push_back(move);
             continue;
@@ -282,7 +233,7 @@ int GomokuBot::minimax(int alpha, int beta, bool maximizingPlayer) {
         std::vector<std::pair<std::pair<int, int>, int>> movesWithScore;
         for (const std::pair<int, int>& move : normalMoves) {
             GomokuBoard testBoard = board;
-            testBoard.makeMove(move.first, move.second, maximizingPlayer ? MY_SYMBOL : OPPONENT_SYMBOL);
+            testBoard.makeMove(move.first, move.second, maximizingPlayer ? MY_SYMBOL : OPPONENT_SYMBOL, false);
             int centerDist = abs(move.first - SIZE / 2) + abs(move.second - SIZE / 2);
             int quickScore = (SIZE * 2 - centerDist) * 10; // Предпочтение центру
 
@@ -317,7 +268,7 @@ int GomokuBot::minimax(int alpha, int beta, bool maximizingPlayer) {
         int maxEval = std::numeric_limits<int>::min();
         for (const std::pair<int, int>& move : possibleMoves) {
             GomokuBoard newBoard = board;
-            newBoard.makeMove(move.first, move.second, MY_SYMBOL);
+            newBoard.makeMove(move.first, move.second, MY_SYMBOL, false);
             GomokuBot newBot(newBoard, maxDepth - 1);
             int eval = newBot.minimax(alpha, beta, false);
 
@@ -333,7 +284,7 @@ int GomokuBot::minimax(int alpha, int beta, bool maximizingPlayer) {
         int minEval = std::numeric_limits<int>::max();
         for (const std::pair<int, int>& move : possibleMoves) {
             GomokuBoard newBoard = board;
-            newBoard.makeMove(move.first, move.second, OPPONENT_SYMBOL);
+            newBoard.makeMove(move.first, move.second, OPPONENT_SYMBOL, false);
             GomokuBot newBot(newBoard, maxDepth - 1);
             int eval = newBot.minimax(alpha, beta, true);
 
@@ -354,15 +305,17 @@ std::pair<int, int> GomokuBot::findBestMove() {
     for (const std::pair<int, int>& move : possibleMoves) {
 
         GomokuBoard testBoardWin = board;
-        if (testBoardWin.makeMove(move.first, move.second, MY_SYMBOL)) {
+        if (testBoardWin.makeMove(move.first, move.second, MY_SYMBOL, false)) {
             if (testBoardWin.isWin(move.first, move.second, MY_SYMBOL)) {
                 std::cout << "WINNING MOVE FOUND: " << formatMove(move.first, move.second) << std::endl;
                 return move;
             }
         }
+    }
 
-        GomokuBoard testBoardLose = board; 
-        if (testBoardLose.makeMove(move.first, move.second, OPPONENT_SYMBOL)) {
+    for (const std::pair<int, int>& move : possibleMoves) {
+        GomokuBoard testBoardLose = board;
+        if (testBoardLose.makeMove(move.first, move.second, OPPONENT_SYMBOL, false)) {
             if (testBoardLose.isWin(move.first, move.second, OPPONENT_SYMBOL)) {
                 std::cout << "BLOCKING OPPONENT WIN: " << formatMove(move.first, move.second) << std::endl;
                 return move;
@@ -375,7 +328,7 @@ std::pair<int, int> GomokuBot::findBestMove() {
 
     for (const std::pair<int, int>& move : possibleMoves) {
         GomokuBoard newBoard = board;
-        newBoard.makeMove(move.first, move.second, MY_SYMBOL);
+        newBoard.makeMove(move.first, move.second, MY_SYMBOL, false);
         GomokuBot newBot(newBoard, maxDepth - 1);
         int moveValue = newBot.minimax(std::numeric_limits<int>::min(),
             std::numeric_limits<int>::max(), false);

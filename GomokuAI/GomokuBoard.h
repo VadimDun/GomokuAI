@@ -28,7 +28,7 @@ public:
     void initializeBoard();
     GomokuBoard(const GomokuBoard& other);
 
-    bool makeMove(int row, int col, char player);
+    bool makeMove(int row, int col, char player, bool isGame = true);
     bool undoMove();
     bool isWin(int row, int col, char player) const;
     bool isBoardFull() const;

@@ -24,10 +24,8 @@ void GomokuBoard::initializeBoard() {
 }
 
 GomokuBoard::GomokuBoard(const GomokuBoard& other) {
-    for (int i = 0; i < SIZE_OF_FIELD; i++) {
-        board[i] = other.board[i];
-    }
-    moveHistory = other.moveHistory;
+    std::copy(other.board, other.board + sizeof(other.board), board);
+    //moveHistory = other.moveHistory;
     lastMoveRow = other.lastMoveRow;
     lastMoveCol = other.lastMoveCol;
     for (int i = 0; i < 4; i++) {
@@ -55,10 +53,10 @@ bool GomokuBoard::hasNeighbors(int row, int col, int radius) const {
     return false;
 }
 
-bool GomokuBoard::makeMove(int row, int col, char player) {
+bool GomokuBoard::makeMove(int row, int col, char player, bool isGame) {
     if (row >= 0 && row < SIZE && col >= 0 && col < SIZE && board[getIndex(row, col)] == '.') {
         board[getIndex(row, col)] = player;
-        moveHistory.push_back(std::make_tuple(row, col, player));
+        if (isGame) moveHistory.push_back(std::make_tuple(row, col, player));
         lastMoveRow = row;
         lastMoveCol = col;
         updateRestrictions(row, col);
@@ -68,12 +66,22 @@ bool GomokuBoard::makeMove(int row, int col, char player) {
 }
 
 bool GomokuBoard::undoMove() {
+    if (moveHistory.size() == 1) {
+        std::cout << "no steps to undo" << std::endl;
+    }
     if (!moveHistory.empty()) {
         std::tuple<int, int, char> lastMove = moveHistory.back();
         int row = std::get<0>(lastMove);
         int col = std::get<1>(lastMove);
         board[getIndex(row, col)] = '.';
         moveHistory.pop_back();
+
+        lastMove = moveHistory.back();
+        row = std::get<0>(lastMove);
+        col = std::get<1>(lastMove);
+        board[getIndex(row, col)] = '.';
+        moveHistory.pop_back();
+        
 
         if (!moveHistory.empty()) {
             std::tuple<int, int, char> prevMove = moveHistory.back();
@@ -152,15 +160,8 @@ std::vector<std::pair<int, int>> GomokuBoard::getPossibleMoves() const {
         }
     }
 
-    // Если нет ходов в окрестности, добавляем центральные ходы
+    // Если нет ходов, добавляем центральный ход
     if (moves.empty()) {
-        //for (int i = 5; i < 10; i++) {
-        //    for (int j = 5; j < 10; j++) {
-        //        if (board[getIndex(i, j)] == '.') {
-        //            moves.push_back({ i, j });
-        //        }
-        //    }
-        //}
         moves.push_back({7, 7});
     }
 
@@ -199,7 +200,6 @@ int GomokuBoard::getLastMoveCol() const {
     return lastMoveCol;
 }
 
-// Реализации функций для парсинга и форматирования ходов
 std::pair<int, int> parseMove(const std::string& moveStr) {
     if (moveStr.length() < 2 || moveStr == "u1") return { -1, -1 };
 
