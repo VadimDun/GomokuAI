@@ -11,10 +11,10 @@ GomokuBoard::GomokuBoard() {
     lastMoveRow = -1;
     lastMoveCol = -1;
     // Инициализируем ограничивающий прямоугольник (вся доска)
-    restrictions[0] = 0;     // min_r
-    restrictions[1] = 0;     // min_c
-    restrictions[2] = SIZE - 1; // max_r
-    restrictions[3] = SIZE - 1; // max_c
+    restrictions[0] = SIZE - 1;     // min_r
+    restrictions[1] = SIZE - 1;     // min_c
+    restrictions[2] = 0; // max_r
+    restrictions[3] = 0; // max_c
 }
 
 void GomokuBoard::initializeBoard() {

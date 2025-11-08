@@ -124,7 +124,7 @@ int GomokuBot::analyzeLine(int startRow, int startCol, int dr, int dc, int lengt
 
             if (openBefore && openAfter) return -100000;  // Открытая четверка
             else if (openBefore || openAfter) return -80000; // Полуоткрытая четверка
-            else return -50000; // Закрытая четверка
+            else return -45000; // Закрытая четверка
         }
         if (countOpponent == 3) {
             // находятся ли пустые клетки на концах
@@ -162,15 +162,15 @@ int GomokuBot::evaluateBoard() const {
     int directions[4][2] = { {0, 1}, {1, 0}, {1, 1}, {1, -1} };
     int line_len = 5;
 
-    int min_r = std::max(board.restrictions[0] - 3, 0);
-    int min_c = std::max(board.restrictions[1] - 3, 0);
-    int max_r = board.restrictions[2];
-    int max_c = board.restrictions[3];
+    int min_r = std::max(board.restrictions[0] - 4, 0);
+    int min_c = std::max(board.restrictions[1], 0);
+    int max_r = std::min(board.restrictions[2], SIZE - 1);
+    int max_c = std::min(board.restrictions[3], SIZE - 1);
 
-    //for (int i = 0; i < SIZE; i++) {
-    //    for (int j = 0; j < SIZE; j++) {
-    for (int i = min_r; i < max_r; i++) {
-        for (int j = min_c; j < max_c; j++) {
+    for (int i = 0; i < SIZE; i++) {
+        for (int j = 0; j < SIZE; j++) {
+    //for (int i = min_r; i < max_r; i++) {
+        //for (int j = min_c; j < max_c; j++) {
             for (int d = 0; d < 4; d++) {
                 int dr = directions[d][0];
                 int dc = directions[d][1];
@@ -339,7 +339,7 @@ std::pair<int, int> GomokuBot::findBestMove() {
         }
     }
 
-    std::cout << "SELECTED MOVE: " << formatMove(bestMove.first, bestMove.second)
-        << " score: " << bestValue << std::endl;
+    std::cout << "SELECTED MOVE: " << formatMove(bestMove.first, bestMove.second);
+        //<< " score: " << bestValue << std::endl;
     return bestMove;
 }
